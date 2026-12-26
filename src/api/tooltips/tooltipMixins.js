@@ -20,7 +20,17 @@
  * at runtime from the About dialog for additional information.
  *****************************************************************************/
 
+const MODIFIER_KEYS = ['Control', 'Meta'];
+
 const tooltipHelpers = {
+  created() {
+    this.toolTipRequestId = 0;
+    this.activeToolTipRequestId = undefined;
+    this.toolTipDismissListenersAdded = false;
+  },
+  beforeUnmount() {
+    this.hideToolTip();
+  },
   methods: {
     async getTelemetryPathString(telemetryIdentifier) {
       let telemetryPathString = '';
@@ -48,13 +58,32 @@ const tooltipHelpers = {
         .reverse()
         .join(' / ');
     },
-    buildToolTip(tooltipText, tooltipLocation, elementRef, cssClasses) {
+    beginToolTip() {
+      this.toolTipRequestId += 1;
+      this.activeToolTipRequestId = this.toolTipRequestId;
+      this.addToolTipDismissListeners();
+
+      return this.activeToolTipRequestId;
+    },
+    isActiveToolTipRequest(toolTipRequestId) {
+      return (
+        toolTipRequestId === this.activeToolTipRequestId &&
+        this.activeToolTipRequestId === this.toolTipRequestId
+      );
+    },
+    buildToolTip(tooltipText, tooltipLocation, elementRef, cssClasses, toolTipRequestId) {
+      if (!this.isActiveToolTipRequest(toolTipRequestId)) {
+        return;
+      }
       if (!tooltipText || tooltipText.length < 1) {
         return;
       }
       let parentElement = this.$refs[elementRef];
       if (Array.isArray(parentElement)) {
         parentElement = parentElement[0];
+      }
+      if (!parentElement) {
+        return;
       }
       this.tooltip = this.openmct.tooltips.tooltip({
         toolTipText: tooltipText,
@@ -64,8 +93,38 @@ const tooltipHelpers = {
       });
     },
     hideToolTip() {
+      this.toolTipRequestId += 1;
+      this.activeToolTipRequestId = undefined;
+      this.removeToolTipDismissListeners();
       this.tooltip?.destroy();
       this.tooltip = null;
+    },
+    addToolTipDismissListeners() {
+      if (this.toolTipDismissListenersAdded) {
+        return;
+      }
+
+      this.onToolTipModifierKeyUp = (event) => {
+        if (MODIFIER_KEYS.includes(event.key)) {
+          this.hideToolTip();
+        }
+      };
+      this.onToolTipWindowBlur = () => {
+        this.hideToolTip();
+      };
+
+      window.addEventListener('keyup', this.onToolTipModifierKeyUp);
+      window.addEventListener('blur', this.onToolTipWindowBlur);
+      this.toolTipDismissListenersAdded = true;
+    },
+    removeToolTipDismissListeners() {
+      if (!this.toolTipDismissListenersAdded) {
+        return;
+      }
+
+      window.removeEventListener('keyup', this.onToolTipModifierKeyUp);
+      window.removeEventListener('blur', this.onToolTipWindowBlur);
+      this.toolTipDismissListenersAdded = false;
     }
   }
 };

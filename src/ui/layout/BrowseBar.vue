@@ -498,8 +498,15 @@ export default {
       this.status = status;
     },
     async showToolTip() {
+      const toolTipRequestId = this.beginToolTip();
       const { BELOW } = this.openmct.tooltips.TOOLTIP_LOCATIONS;
-      this.buildToolTip(await this.getObjectPath(), BELOW, 'objectName');
+      this.buildToolTip(
+        await this.getObjectPath(),
+        BELOW,
+        'objectName',
+        undefined,
+        toolTipRequestId
+      );
     }
   }
 };

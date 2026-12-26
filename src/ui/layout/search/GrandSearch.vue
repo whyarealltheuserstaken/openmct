@@ -62,6 +62,7 @@ export default {
   },
   unmounted() {
     document.body.removeEventListener('click', this.handleOutsideClick);
+    this.openmct.tooltips.removeAllTooltips();
   },
   methods: {
     async searchEverything(value) {
@@ -198,7 +199,7 @@ export default {
         const clickedPreviewClose =
           event.target.parentElement &&
           event.target.parentElement.querySelector('.js-preview-window');
-        const searchResultsDropDown = this.$refs.searchResultsDropDown._.data;
+        const searchResultsDropDown = this.$refs.searchResultsDropDown;
         if (
           !clickedInsideDropdown &&
           searchResultsDropDown.resultsShown &&

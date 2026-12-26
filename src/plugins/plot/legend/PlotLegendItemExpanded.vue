@@ -284,9 +284,16 @@ export default {
       });
     },
     async showToolTip() {
+      const toolTipRequestId = this.beginToolTip();
       const { BELOW } = this.openmct.tooltips.TOOLTIP_LOCATIONS;
       const seriesIdentifier = this.openmct.objects.parseKeyString(this.seriesKeyString);
-      this.buildToolTip(await this.getTelemetryPathString(seriesIdentifier), BELOW, 'seriesName');
+      this.buildToolTip(
+        await this.getTelemetryPathString(seriesIdentifier),
+        BELOW,
+        'seriesName',
+        undefined,
+        toolTipRequestId
+      );
     }
   }
 };

@@ -91,8 +91,15 @@ export default {
       if (this.columnKey !== 'name') {
         return;
       }
+      const toolTipRequestId = this.beginToolTip();
       const { BELOW } = this.openmct.tooltips.TOOLTIP_LOCATIONS;
-      this.buildToolTip(await this.getObjectPath(this.row.objectKeyString), BELOW, 'tableCell');
+      this.buildToolTip(
+        await this.getObjectPath(this.row.objectKeyString),
+        BELOW,
+        'tableCell',
+        undefined,
+        toolTipRequestId
+      );
     }
   }
 };

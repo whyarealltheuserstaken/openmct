@@ -432,11 +432,14 @@ export default {
       }
     },
     async showToolTip() {
+      const toolTipRequestId = this.beginToolTip();
       const { BELOW } = this.openmct.tooltips.TOOLTIP_LOCATIONS;
       this.buildToolTip(
         await this.getObjectPath(this.embed.domainObject.identifier),
         BELOW,
-        'notebookEmbed'
+        'notebookEmbed',
+        undefined,
+        toolTipRequestId
       );
     }
   }

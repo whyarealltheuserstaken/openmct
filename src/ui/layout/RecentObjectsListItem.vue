@@ -140,8 +140,15 @@ export default {
       this.$emit('open-and-scroll-to', navigationPath);
     },
     async showToolTip() {
+      const toolTipRequestId = this.beginToolTip();
       const { BELOW } = this.openmct.tooltips.TOOLTIP_LOCATIONS;
-      this.buildToolTip(await this.getObjectPath(), BELOW, 'recentObjectName');
+      this.buildToolTip(
+        await this.getObjectPath(),
+        BELOW,
+        'recentObjectName',
+        undefined,
+        toolTipRequestId
+      );
     }
   }
 };

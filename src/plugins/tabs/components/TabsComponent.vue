@@ -406,9 +406,16 @@ export default {
       this.tabHeight = this.$refs.tabsHolder.offsetHeight - this.$refs.tabs.offsetHeight + 'px';
     },
     async showToolTip(tab) {
+      const toolTipRequestId = this.beginToolTip();
       const identifier = tab.domainObject.identifier;
       const { BELOW } = this.openmct.tooltips.TOOLTIP_LOCATIONS;
-      this.buildToolTip(await this.getObjectPath(identifier), BELOW, tab.keyString);
+      this.buildToolTip(
+        await this.getObjectPath(identifier),
+        BELOW,
+        tab.keyString,
+        undefined,
+        toolTipRequestId
+      );
     }
   }
 };

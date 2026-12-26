@@ -22,7 +22,7 @@
 
 <template>
   <div
-    v-show="resultsShown"
+    v-if="resultsShown"
     role="dialog"
     aria-label="Search Results Dropdown"
     class="c-gsearch__dropdown"
@@ -103,6 +103,16 @@ export default {
       objectResults: [],
       previewVisible: false
     };
+  },
+  watch: {
+    resultsShown(areResultsShown) {
+      if (!areResultsShown) {
+        this.openmct.tooltips.removeAllTooltips();
+      }
+    }
+  },
+  beforeUnmount() {
+    this.openmct.tooltips.removeAllTooltips();
   },
   methods: {
     selectedResult() {

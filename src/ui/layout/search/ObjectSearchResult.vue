@@ -133,8 +133,15 @@ export default {
       event.dataTransfer.setData(`openmct/domain-object/${keyString}`, this.result);
     },
     async showToolTip() {
+      const toolTipRequestId = this.beginToolTip();
       const { BELOW } = this.openmct.tooltips.TOOLTIP_LOCATIONS;
-      this.buildToolTip(await this.getObjectPath(this.result.identifier), BELOW, 'resultName');
+      this.buildToolTip(
+        await this.getObjectPath(this.result.identifier),
+        BELOW,
+        'resultName',
+        undefined,
+        toolTipRequestId
+      );
     }
   }
 };

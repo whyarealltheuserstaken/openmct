@@ -60,6 +60,9 @@ class Tooltip extends EventEmitter {
       return;
     }
     this._destroy();
+    if (this.component?.$el?.parentNode) {
+      this.component.$el.parentNode.removeChild(this.component.$el);
+    }
     this.isActive = false;
   }
 

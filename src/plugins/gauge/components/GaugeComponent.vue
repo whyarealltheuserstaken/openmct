@@ -764,8 +764,15 @@ export default {
       return this.round(((this.rangeHigh - vValue) / (this.rangeHigh - this.rangeLow)) * 100, 2);
     },
     async showToolTip() {
+      const toolTipRequestId = this.beginToolTip();
       const { CENTER } = this.openmct.tooltips.TOOLTIP_LOCATIONS;
-      this.buildToolTip(await this.getTelemetryPathString(), CENTER, 'gauge');
+      this.buildToolTip(
+        await this.getTelemetryPathString(),
+        CENTER,
+        'gauge',
+        undefined,
+        toolTipRequestId
+      );
     }
   }
 };

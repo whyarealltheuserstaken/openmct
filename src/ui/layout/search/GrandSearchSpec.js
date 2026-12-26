@@ -221,6 +221,9 @@ describe('GrandSearch', () => {
     openmct.objects.inMemorySearchProvider.worker = sharedWorkerToRestore;
     openmct.router.path = originalRouterPath;
     _destroy();
+    document.querySelectorAll('[role="tooltip"]').forEach((element) => {
+      element.remove();
+    });
 
     return resetApplicationState(openmct);
   });
@@ -314,4 +317,63 @@ describe('GrandSearch', () => {
     const previewWindow = document.querySelector('.js-preview-window');
     expect(previewWindow.innerText).toContain('Snapshot');
   });
+
+  it('hides a path hover tooltip when search results are closed', async () => {
+    await grandSearchComponent.$refs.root.searchEverything('Folder');
+    await nextTick();
+    const folderResult = document.querySelector('[name="Test Folder"]');
+    folderResult.dispatchEvent(
+      new MouseEvent('mouseover', {
+        bubbles: true,
+        cancelable: true,
+        ctrlKey: true
+      })
+    );
+    await waitForTooltip();
+
+    expect(document.querySelector('[role="tooltip"]')).not.toBeNull();
+
+    document.querySelector('[aria-label="Search Results Dropdown"] [aria-label="Close"]').click();
+    await nextTick();
+
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
+  });
+
+  it('does not leave a path hover tooltip after search closes during path lookup', async () => {
+    await grandSearchComponent.$refs.root.searchEverything('Folder');
+    await nextTick();
+
+    let resolveOriginalPath;
+    const delayedPath = new Promise((resolve) => {
+      resolveOriginalPath = () => {
+        resolve([mockFolderObject, mockAnotherFolderObject, mockTopObject]);
+      };
+    });
+    spyOn(openmct.objects, 'getOriginalPath').and.returnValue(delayedPath);
+
+    const folderResult = document.querySelector('[name="Test Folder"]');
+    folderResult.dispatchEvent(
+      new MouseEvent('mouseover', {
+        bubbles: true,
+        cancelable: true,
+        ctrlKey: true
+      })
+    );
+    document.querySelector('[aria-label="Search Results Dropdown"] [aria-label="Close"]').click();
+    await nextTick();
+    resolveOriginalPath();
+    await delayedPath;
+    await nextTick();
+
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
+  });
+
+  async function waitForTooltip() {
+    let attempts = 0;
+    while (!document.querySelector('[role="tooltip"]') && attempts < 20) {
+      await Promise.resolve();
+      await nextTick();
+      attempts += 1;
+    }
+  }
 });

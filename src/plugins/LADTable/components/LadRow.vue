@@ -324,8 +324,15 @@ export default {
         .find((metadatum) => metadatum.hints.domain === undefined && metadatum.key !== 'name');
     },
     async showToolTip() {
+      const toolTipRequestId = this.beginToolTip();
       const { BELOW } = this.openmct.tooltips.TOOLTIP_LOCATIONS;
-      this.buildToolTip(await this.getObjectPath(), BELOW, 'tableCell');
+      this.buildToolTip(
+        await this.getObjectPath(),
+        BELOW,
+        'tableCell',
+        undefined,
+        toolTipRequestId
+      );
     }
   }
 };

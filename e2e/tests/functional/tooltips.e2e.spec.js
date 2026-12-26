@@ -347,6 +347,36 @@ test.describe('Verify tooltips', () => {
     await expect(page.getByRole('tooltip')).toHaveText(sineWaveObject3.path);
   });
 
+  test('dismiss path hover popup after releasing Control and closing search', async ({ page }) => {
+    await page.getByRole('searchbox', { name: 'Search Input' }).click();
+    await page.getByRole('searchbox', { name: 'Search Input' }).fill('SWG 3');
+
+    await page.keyboard.down('Control');
+    await page.getByLabel('Object Results').getByText('SWG').hover();
+    await expect(page.getByRole('tooltip')).toHaveText(sineWaveObject3.path);
+
+    await page.keyboard.up('Control');
+    await expect(page.getByRole('tooltip')).toBeHidden();
+
+    await page.getByRole('tree').click();
+    await expect(page.getByLabel('Search Results Dropdown')).toBeHidden();
+    await expect(page.getByRole('tooltip')).toBeHidden();
+  });
+
+  test('dismiss path hover popup when search closes during hover', async ({ page }) => {
+    await page.getByRole('searchbox', { name: 'Search Input' }).click();
+    await page.getByRole('searchbox', { name: 'Search Input' }).fill('SWG 3');
+
+    await page.keyboard.down('Control');
+    await page.getByLabel('Object Results').getByText('SWG').hover();
+    await expect(page.getByRole('tooltip')).toHaveText(sineWaveObject3.path);
+
+    await page.getByRole('tree').click();
+    await expect(page.getByLabel('Search Results Dropdown')).toBeHidden();
+    await expect(page.getByRole('tooltip')).toBeHidden();
+    await page.keyboard.up('Control');
+  });
+
   test('display path for source telemetry when hovering over gauge', async ({ page }) => {
     await createDomainObjectWithDefaults(page, {
       type: 'Gauge',

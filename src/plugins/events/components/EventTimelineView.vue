@@ -327,6 +327,7 @@ export default {
       return limitEvaluation?.cssClass;
     },
     showToolTip(event) {
+      const toolTipRequestId = this.beginToolTip();
       const aClasses = ['c-events-tooltip'];
       if (event.limitClass) {
         aClasses.push(event.limitClass);
@@ -340,7 +341,8 @@ export default {
         this.titleKey ? `${event[this.titleKey]}` : '',
         this.openmct.tooltips.TOOLTIP_LOCATIONS.RIGHT,
         `wrapper-${event.time}`,
-        [aClasses.join(' ')]
+        [aClasses.join(' ')],
+        toolTipRequestId
       );
       this.extendedLinesBus.updateHoverExtendEventLine(this.keyString, event.time);
     },

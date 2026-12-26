@@ -267,12 +267,15 @@ export default {
       );
     },
     async showToolTip() {
+      const toolTipRequestId = this.beginToolTip();
       const seriesObject = this.getSeries(this.seriesKeyString);
       const { BELOW } = this.openmct.tooltips.TOOLTIP_LOCATIONS;
       this.buildToolTip(
         await this.getTelemetryPathString(seriesObject.domainObject.identifier),
         BELOW,
-        'series'
+        'series',
+        undefined,
+        toolTipRequestId
       );
     }
   }

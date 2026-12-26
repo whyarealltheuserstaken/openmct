@@ -413,8 +413,15 @@ export default {
       this.status = status;
     },
     async showToolTip() {
+      const toolTipRequestId = this.beginToolTip();
       const { BELOW } = this.openmct.tooltips.TOOLTIP_LOCATIONS;
-      this.buildToolTip(await this.getObjectPath(), BELOW, 'telemetryViewWrapper');
+      this.buildToolTip(
+        await this.getObjectPath(),
+        BELOW,
+        'telemetryViewWrapper',
+        undefined,
+        toolTipRequestId
+      );
     },
     move(gridDelta) {
       this.$emit('move', gridDelta);
