@@ -28,9 +28,10 @@ describe('CreateButton', () => {
   let destroy;
   let createButton;
   let openmct;
+  let typeDefinitions;
 
   beforeEach(() => {
-    const typeDefinitions = {
+    typeDefinitions = {
       zebra: { name: 'Zebra', creatable: true, cssClass: 'icon-zebra', description: 'Z' },
       hidden: { name: 'Hidden', creatable: false, cssClass: 'icon-hidden', description: 'H' },
       apple: { name: 'Apple', creatable: true, cssClass: 'icon-apple', description: 'A' }
@@ -50,11 +51,18 @@ describe('CreateButton', () => {
 
     spyOn(console, 'warn').and.callThrough();
 
-    const mounted = mount({
-      components: { CreateButton },
-      provide: { openmct },
-      template: '<CreateButton ref="createButton" />'
-    });
+    const mounted = mount(
+      {
+        components: { CreateButton },
+        provide: { openmct },
+        template: '<CreateButton ref="createButton" />'
+      },
+      {
+        configureApp(app) {
+          app.config.warnRecursiveComputed = true;
+        }
+      }
+    );
     destroy = mounted.destroy;
     createButton = mounted.vNode.componentInstance.$refs.createButton;
   });
@@ -72,5 +80,13 @@ describe('CreateButton', () => {
       .allArgs()
       .filter((args) => args.some((arg) => String(arg).includes('Computed is still dirty')));
     expect(computedWarnings).toEqual([]);
+  });
+
+  it('leaves component state unchanged when sortedItems is evaluated', () => {
+    const dataBefore = JSON.parse(JSON.stringify(createButton.$data));
+    const sortedItems = createButton.sortedItems;
+
+    expect(sortedItems.map((item) => item.name)).toEqual(['Apple', 'Zebra']);
+    expect(createButton.$data).toEqual(dataBefore);
   });
 });

@@ -11,9 +11,10 @@ import { createApp, defineComponent } from 'vue';
  * @param {Object} [options.props] the props for the component
  * @param {Object} [options.children] the children for the component
  * @param {HTMLElement} [options.element] the element to mount the component to
+ * @param {Function} [options.configureApp] called with the Vue app before mount
  * @returns {Object}
  */
-export default function mount(component, { props, children, element } = {}) {
+export default function mount(component, { props, children, element, configureApp } = {}) {
   let el = element;
   if (!el) {
     el = document.createElement('div');
@@ -21,6 +22,10 @@ export default function mount(component, { props, children, element } = {}) {
   /** @type {Component | any} */
   let vueComponent = defineComponent(component);
   let app = createApp(vueComponent);
+  if (configureApp) {
+    configureApp(app);
+  }
+
   let mountedComponentInstance = app.mount(el);
 
   // eslint-disable-next-line func-style

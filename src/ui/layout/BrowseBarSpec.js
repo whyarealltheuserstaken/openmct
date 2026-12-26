@@ -83,11 +83,18 @@ describe('BrowseBar', () => {
   it('does not mutate telemetry metadata or emit Vue computed warnings when listing views', async () => {
     spyOn(console, 'warn').and.callThrough();
 
-    const mounted = mount({
-      components: { BrowseBar },
-      provide: { openmct },
-      template: '<BrowseBar ref="browseBar" />'
-    });
+    const mounted = mount(
+      {
+        components: { BrowseBar },
+        provide: { openmct },
+        template: '<BrowseBar ref="browseBar" />'
+      },
+      {
+        configureApp(app) {
+          app.config.warnRecursiveComputed = true;
+        }
+      }
+    );
     destroy = mounted.destroy;
     browseBar = mounted.vNode.componentInstance.$refs.browseBar;
 
