@@ -48,7 +48,7 @@ export default class DefaultMetadataProvider {
    * Returns telemetry metadata for a given domain object.
    */
   getMetadata(domainObject) {
-    const metadata = domainObject.telemetry || {};
+    const metadata = domainObject.telemetry ? { ...domainObject.telemetry } : {};
     if (this.typeHasTelemetry(domainObject)) {
       const typeMetadata = this.openmct.types.get(domainObject.type).definition.telemetry;
 

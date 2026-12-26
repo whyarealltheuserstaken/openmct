@@ -56,10 +56,10 @@ export default {
       return `l-composite-control l-${this.item.control}`;
     },
     row() {
-      const row = this.item;
-      row.value = JSON.parse(this.value);
-
-      return row;
+      return {
+        ...this.item,
+        value: JSON.parse(this.value)
+      };
     }
   },
   methods: {

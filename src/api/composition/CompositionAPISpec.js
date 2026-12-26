@@ -72,6 +72,17 @@ describe('The Composition API', function () {
       expect(compositionAPI.supportsComposition(domainObject)).toBe(false);
     });
 
+    it('does not attach mutable listeners when checking composability', function () {
+      const mutableDomainObject = {
+        ...domainObject,
+        isMutable: true,
+        $on: jasmine.createSpy('$on')
+      };
+
+      expect(compositionAPI.supportsComposition(mutableDomainObject)).toBe(true);
+      expect(mutableDomainObject.$on).not.toHaveBeenCalled();
+    });
+
     it('loads composition from domain object', function () {
       const listener = jasmine.createSpy('addListener');
       composition.on('add', listener);
